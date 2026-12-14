@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KIDS SHOP অর্ডার</title>
+<style>
+:root{color-scheme:light dark}
+body{font:17px sans-serif;max-width:480px;margin:auto;padding:16px}
+label{display:block;margin-bottom:14px;font-weight:600}
+input,button{display:block;width:100%;box-sizing:border-box;font:inherit;padding:12px;margin-top:6px;border-radius:8px;border:1px solid #888}
+button{background:#0f766e;color:#fff;border:0;font-weight:600}
+img{max-width:100%;max-height:260px;border-radius:8px}
+</style>
+</head>
+<body>
+<h2>KIDS SHOP অর্ডার</h2>
+<form id="f">
+<label>ড্রেসের ছবি<input id="photo" type="file" accept="image/*" required></label>
+<img id="prev" alt="ড্রেসের ছবি" hidden>
+<label>তারিখ<input id="date" type="date" required></label>
+<label>বয়স<input id="age" required placeholder="যেমন: ২-৩ বছর"></label>
+<label>পার্সেল আইডি<input id="pid" required></label>
+<button>WhatsApp-এ পাঠান</button>
+<p id="msg" role="status"></p>
+<a id="wa" target="_blank" rel="noopener" hidden>👉 এখানে চেপে WhatsApp খুলুন, তারপর ছবি যোগ করুন</a>
+</form>
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+$('date').value=today();
+$('photo').onchange=()=>{const f=$('photo').files[0];$('prev').hidden=!f;if(f)$('prev').src=URL.createObjectURL(f)};
+$('f').onsubmit=async e=>{
+  e.preventDefault();
+  const wa=$('wa');
+  const files=[$('photo').files[0]];
+  const text='নতুন অর্ডার\nপার্সেল আইডি: '+$('pid').value+'\nবয়স: '+$('age').value+'\nতারিখ: '+$('date').value;
+  wa.href='https://wa.me/8801326279888?text='+encodeURIComponent(text);
+  if(!navigator.canShare||!navigator.canShare({files})){wa.hidden=false;return}
+  try{
+    await navigator.share({files,text});
+    $('msg').textContent='শেয়ার হয়েছে। WhatsApp-এ গেছে কি না দেখে নিন।';
+  }catch(err){wa.hidden=false;$('msg').textContent='ছবিসহ পাঠানো না গেলে নিচের লিংক ব্যবহার করুন।'}
+};
+</script>
+</body>
+</html>
